@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --cn-bg: #08070d;
+  --cn-surface: #100d18;
+  --cn-panel: #171222;
+  --cn-elevated: #20182e;
+  --cn-brand: #8b5cf6;
+  --cn-brand-light: #b99aff;
+  --cn-lavender: #d8c6ff;
+  --cn-text: #f7f3ff;
+  --cn-muted: #a69ab8;
+  --cn-border: #30243f;
+  --cn-danger: #f87171;
+  --cn-success: #4ade80;
+  --cn-warning: #fbbf24;
+  --cn-radius: 14px;
+
+  /* RGB channels for Tailwind's alpha modifiers. */
+  --cn-bg-rgb: 8 7 13;
+  --cn-surface-rgb: 16 13 24;
+  --cn-panel-rgb: 23 18 34;
+  --cn-elevated-rgb: 32 24 46;
+  --cn-brand-rgb: 139 92 246;
+  --cn-brand-light-rgb: 185 154 255;
+  --cn-lavender-rgb: 216 198 255;
+  --cn-text-rgb: 247 243 255;
+  --cn-muted-rgb: 166 154 184;
+  --cn-border-rgb: 48 36 63;
+  --cn-danger-rgb: 248 113 113;
+  --cn-success-rgb: 74 222 128;
+  --cn-warning-rgb: 251 191 36;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(1100px 600px at 85% -10%, rgba(139, 92, 246, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(111, 67, 224, 0.08), transparent 55%),
+    var(--cn-bg);
+  color: var(--cn-text);
+  font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.4);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.32);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(185, 154, 255, 0.5);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cn-brand-light);
+  outline-offset: 2px;
+}
+
+[data-density="compact"] {
+  --cn-density: 0.85;
+}
+
+[data-transparency="on"] .panel {
+  background-color: rgba(23, 18, 34, 0.62) !important;
+}
+
+[data-animations="off"] *,
+[data-animations="off"] *::before,
+[data-animations="off"] *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-edge bg-panel/80 shadow-card backdrop-blur-sm;
+  }
+  .panel-flat {
+    @apply rounded-xl border border-edge bg-surface/70;
+  }
+  .label {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-muted;
+  }
+  .field {
+    @apply w-full rounded-xl border border-edge bg-bg/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand/40;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-edge bg-elevated/60 px-2.5 py-1 text-[11px] font-medium text-muted;
+  }
+  .menu-blur {
+    backdrop-filter: blur(14px);
+  }
+}
+
+.font-display {
+  font-family: "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+.no-drag {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

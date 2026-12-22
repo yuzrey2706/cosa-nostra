@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cosafy - COSA NOSTRA</title>
+    <link rel="stylesheet" href="cosafy.css" />
+</head>
+<body>
+    <main class="stage">
+        <!--
+            Cosafy widget
+            The surrounding .cord-frame is the same visual primitive as the theme.
+            The widget itself only reads state from the source adapter in cosafy.js.
+        -->
+        <section class="cord-frame cosafy" id="cosafy" aria-label="Cosafy, lecteur de playlist">
+            <div class="cosafy__inner">
+                <div class="cosafy__art-wrap">
+                    <img id="cosafy-art" class="cosafy__art" alt="Pochette de l'album" hidden />
+                    <div id="cosafy-art-fallback" class="cosafy__art-fallback" aria-hidden="true">♪</div>
+                </div>
+
+                <div class="cosafy__body">
+                    <div class="cosafy__meta">
+                        <p class="cosafy__title" id="cosafy-title">Cosafy</p>
+                        <p class="cosafy__artist" id="cosafy-artist">Aucune playlist Spotify connectée</p>
+                    </div>
+
+                    <div class="cosafy__progress">
+                        <span class="cosafy__time" id="cosafy-elapsed">0:00</span>
+                        <div class="cosafy__bar" id="cosafy-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progression du morceau">
+                            <span class="cosafy__fill" id="cosafy-fill"></span>
+                        </div>
+                        <span class="cosafy__time" id="cosafy-duration">0:00</span>
+                    </div>
+
+                    <div class="cosafy__controls">
+                        <button class="cosafy__btn" data-action="previous" aria-label="Morceau précédent" disabled>
+                            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
+                        </button>
+                        <button class="cosafy__btn cosafy__btn--play" id="cosafy-toggle" data-action="toggle" aria-label="Lecture" disabled>
+                            <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+                            <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+                        </button>
+                        <button class="cosafy__btn" data-action="next" aria-label="Morceau suivant" disabled>
+                            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
+                        </button>
+                        <span class="cosafy__source" id="cosafy-source">Non connecté</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <p class="hint">
+            Démo du widget Cosafy. Branche ta source Spotify dans <code>cosafy.js</code> via
+            <code>Cosafy.setSource(...)</code>.
+        </p>
+    </main>
+
+    <script src="cosafy.js"></script>
+</body>
+</html>

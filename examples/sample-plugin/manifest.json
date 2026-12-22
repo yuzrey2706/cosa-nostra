@@ -1,0 +1,13 @@
+{
+  "id": "example-accent",
+  "name": "Example Accent",
+  "version": "1.0.0",
+  "author": "COSA NOSTRA",
+  "description": "A minimal example plugin that injects CSS through the COSA NOSTRA plugin API.",
+  "category": "appearance",
+  "permissions": ["ui.css"],
+  "minAppVersion": "0.1.0",
+  "changelog": [
+    { "version": "1.0.0", "notes": "Initial example." }
+  ]
+}

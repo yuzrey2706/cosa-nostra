@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-01-01T00:00:00Z",
+  "items": [
+    {
+      "id": "sample-glass-panels",
+      "kind": "theme",
+      "name": "Glass Panels",
+      "author": "COSA NOSTRA Labs",
+      "description": "Translucent violet panels with a subtle blur. Development sample, not a published theme.",
+      "version": "1.0.0",
+      "category": "appearance",
+      "downloads": 0,
+      "permissions": [],
+      "source": "local-sample",
+      "screenshots": []
+    },
+    {
+      "id": "sample-compact-mode",
+      "kind": "plugin",
+      "name": "Compact Mode",
+      "author": "COSA NOSTRA Labs",
+      "description": "Denser spacing for message lists. Development sample, not a published plugin.",
+      "version": "0.9.0",
+      "category": "interface",
+      "downloads": 0,
+      "permissions": ["ui.css"],
+      "source": "local-sample",
+      "screenshots": []
+    },
+    {
+      "id": "sample-focus-dim",
+      "kind": "plugin",
+      "name": "Focus Dim",
+      "author": "COSA NOSTRA Labs",
+      "description": "Dims inactive channels to reduce visual noise. Development sample.",
+      "version": "1.0.0",
+      "category": "accessibility",
+      "downloads": 0,
+      "permissions": ["ui.css"],
+      "source": "local-sample",
+      "screenshots": []
+    },
+    {
+      "id": "sample-midnight-ink",
+      "kind": "theme",
+      "name": "Midnight Ink",
+      "author": "COSA NOSTRA Labs",
+      "description": "Near-black surfaces with lavender typography. Development sample.",
+      "version": "1.2.0",
+      "category": "appearance",
+      "downloads": 0,
+      "permissions": [],
+      "source": "local-sample",
+      "screenshots": []
+    },
+    {
+      "id": "sample-quick-reply",
+      "kind": "plugin",
+      "name": "Quick Reply",
+      "author": "COSA NOSTRA Labs",
+      "description": "Keyboard-first reply shortcuts. Development sample.",
+      "version": "0.4.0",
+      "category": "productivity",
+      "downloads": 0,
+      "permissions": ["ui.dom"],
+      "source": "local-sample",
+      "screenshots": []
+    },
+    {
+      "id": "sample-quiet-mentions",
+      "kind": "plugin",
+      "name": "Quiet Mentions",
+      "author": "COSA NOSTRA Labs",
+      "description": "Softens mention highlighting. Development sample.",
+      "version": "1.0.1",
+      "category": "notifications",
+      "downloads": 0,
+      "permissions": ["ui.css"],
+      "source": "local-sample",
+      "screenshots": []
+    },
+    {
+      "id": "sample-violet-focus",
+      "kind": "theme",
+      "name": "Violet Focus",
+      "author": "COSA NOSTRA Labs",
+      "description": "High-contrast violet accent theme. Development sample.",
+      "version": "1.0.0",
+      "category": "appearance",
+      "downloads": 0,
+      "permissions": [],
+      "source": "local-sample",
+      "screenshots": []
+    },
+    {
+      "id": "sample-tidy-sidebar",
+      "kind": "plugin",
+      "name": "Tidy Sidebar",
+      "author": "COSA NOSTRA Labs",
+      "description": "Cleans up the server sidebar. Development sample.",
+      "version": "0.2.0",
+      "category": "quality-of-life",
+      "downloads": 0,
+      "permissions": ["ui.css", "ui.dom"],
+      "source": "local-sample",
+      "screenshots": []
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+/*
+ * COSA NOSTRA - official theme
+ * Obsidian black, deep violet panels, metallic lavender accents.
+ * Only standard CSS properties are used so Discord's renderer accepts it.
+ */
+
+:root {
+  --cn-black: #08070d;
+  --cn-violet: #171222;
+  --cn-violet-raised: #20182e;
+  --cn-purple: #8b5cf6;
+  --cn-lavender: #d8c6ff;
+  --cn-text: #f7f3ff;
+  --cn-muted: #a69ab8;
+}
+
+/* Base surfaces */
+body,
+.theme-dark {
+  --background-primary: #0b0912 !important;
+  --background-secondary: #100d18 !important;
+  --background-secondary-alt: #0e0b15 !important;
+  --background-tertiary: #171222 !important;
+  --background-accent: #20182e !important;
+  --background-floating: #171222 !important;
+  --background-modifier-hover: rgba(139, 92, 246, 0.12) !important;
+  --background-modifier-active: rgba(139, 92, 246, 0.2) !important;
+  --background-modifier-selected: rgba(139, 92, 246, 0.16) !important;
+  --text-normal: #f7f3ff !important;
+  --text-muted: #a69ab8 !important;
+  --text-link: #b99aff !important;
+  --header-primary: #f7f3ff !important;
+  --header-secondary: #b4a7c7 !important;
+  --interactive-normal: #c9bcd8 !important;
+  --interactive-hover: #e7ddff !important;
+  --interactive-active: #ffffff !important;
+  --channel-text-area-placeholder: #8d7fa3 !important;
+  --brand-experiment: #8b5cf6 !important;
+  --brand-experiment-560: #7c4ef0 !important;
+  --brand-experiment-600: #6f43e0 !important;
+  --focus-primary: #b99aff !important;
+}
+
+/* Subtle metallic border on the main panels */
+[class*="sidebar_"],
+[class*="chat_"],
+[class*="membersWrap_"] {
+  border-color: rgba(139, 92, 246, 0.14) !important;
+}
+
+/* Selected channel / server: violet glow */
+[class*="selected_"] {
+  box-shadow: inset 2px 0 0 #8b5cf6;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.35);
+  border-radius: 8px;
+  border: 2px solid #08070d;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(185, 154, 255, 0.55);
+}
+::-webkit-scrollbar-track {
+  background: #08070d;
+}
+
+/* User popouts and modals */
+[class*="root_"] [class*="modal_"],
+[class*="popout_"] {
+  background-color: #171222 !important;
+  border: 1px solid rgba(139, 92, 246, 0.18);
+}
+
+/* Keep text readable on accents */
+[class*="lookFilled_"][class*="colorBrand_"] {
+  background-image: linear-gradient(135deg, #8b5cf6, #6f43e0) !important;
+}

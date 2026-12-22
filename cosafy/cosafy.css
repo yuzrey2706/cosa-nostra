@@ -1,0 +1,304 @@
+/*
+ * Cosafy widget - visual skin only.
+ * Shares the Rope Rain palette with the COSA NOSTRA theme.
+ *
+ * Adjust these first:
+ *   1. --cf-accent        neon violet
+ *   2. --cf-glass         smoked glass background
+ *   3. --cf-rope-overlay  optional 3D rope PNG
+ *   4. .cord-frame padding / border-radius
+ *   5. .cosafy__art size
+ */
+
+:root {
+    --cf-void: #07030c;
+    --cf-smoke: #160a26;
+    --cf-glass: rgba(22, 10, 38, 0.72);
+    --cf-accent: #a855f7;
+    --cf-rope: #7c3aed;
+    --cf-lilac: #d8c6ff;
+    --cf-metal: #f5f3ff;
+    --cf-muted: #b9a7d6;
+    --cf-rope-overlay: none;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(60% 45% at 50% 0%, rgba(168, 85, 247, 0.18), transparent 70%),
+        radial-gradient(45% 40% at 85% 100%, rgba(124, 58, 237, 0.14), transparent 75%),
+        var(--cf-void);
+    color: var(--cf-metal);
+    font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+}
+
+.stage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+}
+
+/* --- Rope frame (same primitive as the theme) ------------------------- */
+.cord-frame {
+    position: relative;
+    isolation: isolate;
+    padding: 14px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(124, 58, 237, 0.32), rgba(20, 8, 34, 0.92) 42%, rgba(168, 85, 247, 0.24));
+    box-shadow:
+        0 24px 60px -20px #000,
+        inset 0 0 0 1px rgba(216, 198, 255, 0.18),
+        0 0 40px -12px rgba(168, 85, 247, 0.65);
+}
+
+.cord-frame::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: repeating-linear-gradient(135deg, #6d28d9 0 10px, #d8c6ff 10px 14px, #4c1d95 14px 24px, #f5f3ff 24px 27px);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.7));
+    animation: cf-rope-shift 9s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cord-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--cf-rope-overlay) center / 100% 100% no-repeat;
+    pointer-events: none;
+    z-index: 3;
+    mix-blend-mode: screen;
+    opacity: 0.9;
+}
+
+.cord-frame > * {
+    position: relative;
+    z-index: 2;
+}
+
+@keyframes cf-rope-shift {
+    to {
+        background-position: 54px 0;
+    }
+}
+
+/* --- Widget ----------------------------------------------------------- */
+.cosafy {
+    width: min(460px, 100%);
+    min-width: 0;
+    backdrop-filter: blur(10px);
+    background-color: var(--cf-glass);
+}
+
+.cosafy__inner {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px;
+}
+
+.cosafy__art-wrap {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(216, 198, 255, 0.25);
+    box-shadow: 0 10px 24px -10px #000, 0 0 18px -6px var(--cf-accent);
+    background: #120822;
+}
+
+.cosafy__art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.cosafy__art-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: var(--cf-lilac);
+    background: radial-gradient(circle at 30% 20%, rgba(168, 85, 247, 0.45), transparent 70%);
+}
+
+.cosafy__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cosafy__title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cf-metal);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 2px #000;
+}
+
+.cosafy__artist {
+    margin: 0;
+    font-size: 11px;
+    color: var(--cf-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cosafy__progress {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.cosafy__time {
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    color: var(--cf-muted);
+    min-width: 26px;
+    text-align: center;
+}
+
+.cosafy__bar {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(216, 198, 255, 0.16);
+    overflow: hidden;
+}
+
+.cosafy__fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--cf-rope), var(--cf-accent), var(--cf-lilac));
+    box-shadow: 0 0 10px var(--cf-accent);
+    transition: width 0.35s linear;
+}
+
+.cosafy__controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cosafy__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    border: 1px solid rgba(216, 198, 255, 0.18);
+    background: rgba(32, 24, 46, 0.75);
+    color: var(--cf-lilac);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, transform 0.15s, background 0.15s;
+}
+
+.cosafy__btn:hover:not(:disabled) {
+    border-color: var(--cf-accent);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.cosafy__btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+}
+
+.cosafy__btn--play {
+    width: 32px;
+    height: 32px;
+    color: #fff;
+    border-color: rgba(168, 85, 247, 0.55);
+    background: radial-gradient(circle at 30% 20%, var(--cf-accent), #3b1d63 75%);
+    box-shadow: 0 0 16px -4px var(--cf-accent);
+}
+
+.cosafy__btn--play .icon-pause,
+.cosafy[data-playing="true"] .cosafy__btn--play .icon-play {
+    display: none;
+}
+
+.cosafy[data-playing="true"] .cosafy__btn--play .icon-pause {
+    display: block;
+}
+
+.cosafy__source {
+    margin-left: auto;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cf-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 130px;
+}
+
+.hint {
+    font-size: 11px;
+    color: var(--cf-muted);
+    text-align: center;
+    max-width: 460px;
+}
+
+.hint code {
+    color: var(--cf-lilac);
+    font-family: "Cascadia Code", Consolas, monospace;
+}
+
+/* Compact on small spaces (settings panel, overlay). */
+@media (max-width: 420px) {
+    .cosafy__inner {
+        gap: 9px;
+        padding: 8px;
+    }
+
+    .cosafy__art-wrap {
+        width: 50px;
+        height: 50px;
+    }
+
+    .cosafy__source {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cord-frame::before {
+        animation: none;
+    }
+
+    .cosafy__fill {
+        transition: none;
+    }
+}
