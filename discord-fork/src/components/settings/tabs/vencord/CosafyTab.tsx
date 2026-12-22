@@ -48,11 +48,23 @@ function CanvasCover({ dataUrl, size }: { dataUrl: string; size: number; }) {
 
 function readLocal<T>(key: string, fallback: T): T {
     try {
-        const raw = localStorage.getItem(key);
+        const raw = window.localStorage?.getItem(key);
         return raw ? JSON.parse(raw) as T : fallback;
     } catch {
         return fallback;
     }
+}
+
+function writeLocal(key: string, value: string) {
+    try {
+        window.localStorage?.setItem(key, value);
+    } catch {
+        // Storage unavailable in this renderer: the playlist still works for the session.
+    }
+}
+
+function playlistId(url: string): string | null {
+    return /playlist\/([a-zA-Z0-9]+)/.exec(url)?.[1] ?? null;
 }
 
 export interface CosafyTrack {
@@ -94,7 +106,7 @@ export function CosafyTab() {
     const [, setTick] = useState(0);
     const [playlistUrl, setPlaylistUrl] = useState(() => {
         try {
-            return localStorage.getItem("cosa.cosafy.playlistUrl") ?? "";
+            return window.localStorage?.getItem("cosa.cosafy.playlistUrl") ?? "";
         } catch {
             return "";
         }
@@ -103,8 +115,7 @@ export function CosafyTab() {
     const [playlistLoading, setPlaylistLoading] = useState(false);
     const [playlistError, setPlaylistError] = useState<string | null>(null);
 
-    async function loadPlaylist(url = playlistUrl) {
-        const trimmed = url.trim();
+    async function loadPlaylist(url = playlistUrl) {        const trimmed = url.trim();
         if (!trimmed) {
             setPlaylistError("Paste a Spotify playlist link first.");
             return;
@@ -115,12 +126,23 @@ export function CosafyTab() {
             const data = await VencordNative.cosafy.getPlaylist(trimmed);
             setPlaylist(data);
             setPlaylistUrl(trimmed);
-            localStorage.setItem("cosa.cosafy.playlistUrl", trimmed);
-            localStorage.setItem("cosa.cosafy.playlistData", JSON.stringify(data));
+            writeLocal("cosa.cosafy.playlistUrl", trimmed);
+            writeLocal("cosa.cosafy.playlistData", JSON.stringify(data));
         } catch (error) {
             setPlaylistError(error instanceof Error ? error.message : String(error));
         } finally {
             setPlaylistLoading(false);
+        }
+    }
+
+    function playInSpotify() {
+        if (!playlistUrl) return;
+        const id = playlistId(playlistUrl);
+        if (id) {
+            VencordNative.native.openExternal(`spotify:playlist:${id}`)
+                .catch(() => void VencordNative.native.openExternal(playlistUrl));
+        } else {
+            void VencordNative.native.openExternal(playlistUrl);
         }
     }
 
@@ -242,6 +264,15 @@ export function CosafyTab() {
                         className="cosa-cosafy__input"
                         value={playlistUrl}
                         onChange={event => setPlaylistUrl(event.target.value)}
+                        onKeyDown={event => { if (event.key === "Enter") void loadPlaylist(); }}
+                        onPaste={event => {
+                            const text = event.clipboardData.getData("text");
+                            if (text.includes("open.spotify.com/playlist/")) {
+                                event.preventDefault();
+                                setPlaylistUrl(text);
+                                void loadPlaylist(text);
+                            }
+                        }}
                         placeholder="https://open.spotify.com/playlist/..."
                         maxLength={500}
                         spellCheck={false}
@@ -266,15 +297,21 @@ export function CosafyTab() {
                         <div className="cosa-cosafy__playlist-meta">
                             <p className="cosa-cosafy__playlist-title">{playlist.title}</p>
                             <p className="cosa-cosafy__playlist-author">{playlist.author}</p>
-                            <button type="button" className="cosa-cosafy__link" onClick={() => void VencordNative.native.openExternal(playlistUrl)}>
-                                Open in Spotify
-                            </button>
+                            <div style={{ display: "flex", gap: 10 }}>
+                                <button type="button" className="cosa-cosafy__link" onClick={playInSpotify}>
+                                    ▶ Play in Spotify
+                                </button>
+                                <button type="button" className="cosa-cosafy__link" onClick={() => void VencordNative.native.openExternal(playlistUrl)}>
+                                    Open
+                                </button>
+                            </div>
                         </div>
                     </div>
                 ) : null}
                 <p className="cosa-cosafy__hint">
                     The playlist name, author and cover are read through Spotify&apos;s public oEmbed endpoint by the
-                    Electron main process (no token, no CSP issue). Playing the tracks requires the Spotify player service.
+                    Electron main process. Playing opens the playlist in Spotify; COSA NOSTRA cannot stream Spotify
+                    audio without the Spotify player service.
                 </p>
             </div>
         </SettingsTab>
