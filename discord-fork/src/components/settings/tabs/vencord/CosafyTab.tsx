@@ -13,6 +13,48 @@ import { React, useEffect, useState } from "@webpack/common";
 
 import "./CosafyTab.css";
 
+interface PlaylistInfo {
+    title: string;
+    author: string;
+    thumbnail: string | null;
+}
+
+/** Paints a data-URL image on a canvas (immune to Discord's image CSP). */
+function CanvasCover({ dataUrl, size }: { dataUrl: string; size: number; }) {
+    const ref = React.useRef<HTMLCanvasElement>(null);
+
+    useEffect(() => {
+        const canvas = ref.current;
+        if (!canvas) return;
+        try {
+            const [meta, base64] = dataUrl.split(",");
+            const mime = /data:([^;]+)/.exec(meta)?.[1] ?? "image/jpeg";
+            const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+            createImageBitmap(new Blob([bytes], { type: mime }))
+                .then(bitmap => {
+                    canvas.width = bitmap.width;
+                    canvas.height = bitmap.height;
+                    canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+                    bitmap.close();
+                })
+                .catch(() => { });
+        } catch {
+            // Keep the empty canvas on malformed data.
+        }
+    }, [dataUrl]);
+
+    return <canvas ref={ref} aria-hidden style={{ width: size, height: size, borderRadius: 10, objectFit: "cover" }} />;
+}
+
+function readLocal<T>(key: string, fallback: T): T {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) as T : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
 export interface CosafyTrack {
     title: string;
     artist: string;
@@ -50,6 +92,43 @@ export function CosafyTab() {
     const [notice, setNotice] = useState<string | null>(null);
     const [sourceName, setSourceName] = useState("Not connected");
     const [, setTick] = useState(0);
+    const [playlistUrl, setPlaylistUrl] = useState(() => {
+        try {
+            return localStorage.getItem("cosa.cosafy.playlistUrl") ?? "";
+        } catch {
+            return "";
+        }
+    });
+    const [playlist, setPlaylist] = useState<PlaylistInfo | null>(() => readLocal<PlaylistInfo | null>("cosa.cosafy.playlistData", null));
+    const [playlistLoading, setPlaylistLoading] = useState(false);
+    const [playlistError, setPlaylistError] = useState<string | null>(null);
+
+    async function loadPlaylist(url = playlistUrl) {
+        const trimmed = url.trim();
+        if (!trimmed) {
+            setPlaylistError("Paste a Spotify playlist link first.");
+            return;
+        }
+        setPlaylistLoading(true);
+        setPlaylistError(null);
+        try {
+            const data = await VencordNative.cosafy.getPlaylist(trimmed);
+            setPlaylist(data);
+            setPlaylistUrl(trimmed);
+            localStorage.setItem("cosa.cosafy.playlistUrl", trimmed);
+            localStorage.setItem("cosa.cosafy.playlistData", JSON.stringify(data));
+        } catch (error) {
+            setPlaylistError(error instanceof Error ? error.message : String(error));
+        } finally {
+            setPlaylistLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        if (playlistUrl) void loadPlaylist(playlistUrl);
+        // Only on first mount: later loads are explicit.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     useEffect(() => {
         const source = activeSource;
@@ -152,7 +231,50 @@ export function CosafyTab() {
                 <p className="cosa-cosafy__info-text">
                     {activeSource
                         ? `Connected to ${sourceName}.`
-                        : "No Spotify service is configured in this build. The widget is ready: plug the playlist/API with setCosafySource() (see cosafy/cosafy.js in the COSA NOSTRA project)."}
+                        : "No Spotify playback service is configured in this build. The widget is ready: plug the player with setCosafySource() (see cosafy/cosafy.js in the COSA NOSTRA project)."}
+                </p>
+            </div>
+
+            <div className="cosa-cosafy__playlist">
+                <p className="cosa-cosafy__info-title">Spotify playlist</p>
+                <div className="cosa-cosafy__playlist-form">
+                    <input
+                        className="cosa-cosafy__input"
+                        value={playlistUrl}
+                        onChange={event => setPlaylistUrl(event.target.value)}
+                        placeholder="https://open.spotify.com/playlist/..."
+                        maxLength={500}
+                        spellCheck={false}
+                    />
+                    <button
+                        type="button"
+                        className="cosa-cosafy__load"
+                        onClick={() => void loadPlaylist()}
+                        disabled={playlistLoading}
+                    >
+                        {playlistLoading ? "Reading…" : "Read"}
+                    </button>
+                </div>
+                {playlistError ? <p className="cosa-cosafy__error">{playlistError}</p> : null}
+                {playlist ? (
+                    <div className="cosa-cosafy__playlist-card">
+                        {playlist.thumbnail ? (
+                            <CanvasCover dataUrl={playlist.thumbnail} size={52} />
+                        ) : (
+                            <div className="cosa-cosafy__playlist-fallback">♫</div>
+                        )}
+                        <div className="cosa-cosafy__playlist-meta">
+                            <p className="cosa-cosafy__playlist-title">{playlist.title}</p>
+                            <p className="cosa-cosafy__playlist-author">{playlist.author}</p>
+                            <button type="button" className="cosa-cosafy__link" onClick={() => void VencordNative.native.openExternal(playlistUrl)}>
+                                Open in Spotify
+                            </button>
+                        </div>
+                    </div>
+                ) : null}
+                <p className="cosa-cosafy__hint">
+                    The playlist name, author and cover are read through Spotify&apos;s public oEmbed endpoint by the
+                    Electron main process (no token, no CSP issue). Playing the tracks requires the Spotify player service.
                 </p>
             </div>
         </SettingsTab>

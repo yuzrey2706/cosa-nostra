@@ -70,11 +70,13 @@ pub struct GeneralSettings {
     pub close_to_tray: bool,
     pub auto_update: bool,
     pub onboarding_complete: bool,
+    /// Last application version whose "What's new" screen was acknowledged.
+    pub last_seen_version: String,
 }
 
 impl Default for GeneralSettings {
     fn default() -> Self {
-        Self { language: "fr".into(), launch_on_startup: false, minimize_to_tray: true, close_to_tray: false, auto_update: true, onboarding_complete: false }
+        Self { language: "fr".into(), launch_on_startup: false, minimize_to_tray: true, close_to_tray: false, auto_update: true, onboarding_complete: false, last_seen_version: String::new() }
     }
 }
 

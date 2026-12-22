@@ -101,5 +101,11 @@ export default {
             invoke<CspRequestResult>(IpcEvents.CSP_REQUEST_ADD_OVERRIDE, url, directives, callerName),
     },
 
+    cosafy: {
+        /** Reads public playlist metadata (title, author, cover) through Spotify's oEmbed endpoint. */
+        getPlaylist: (url: string) =>
+            invoke<{ title: string; author: string; thumbnail: string | null; }>(IpcEvents.COSAFY_GET_PLAYLIST, url),
+    },
+
     pluginHelpers: PluginHelpers
 };

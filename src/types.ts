@@ -148,6 +148,7 @@ export interface GeneralSettings {
   closeToTray: boolean;
   autoUpdate: boolean;
   onboardingComplete: boolean;
+  lastSeenVersion: string;
 }
 
 export interface AppearanceSettings {

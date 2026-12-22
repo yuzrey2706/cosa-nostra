@@ -108,6 +108,34 @@ ipcMain.handle(IpcEvents.GET_THEME_SYSTEM_VALUES, () => {
 ipcMain.handle(IpcEvents.OPEN_THEMES_FOLDER, () => shell.openPath(THEMES_DIR));
 ipcMain.handle(IpcEvents.OPEN_SETTINGS_FOLDER, () => shell.openPath(SETTINGS_DIR));
 
+function parseSpotifyPlaylist(raw: unknown) {
+    if (typeof raw !== "string" || raw.length > 500) throw new Error("Invalid playlist link");
+    const url = new URL(raw.trim());
+    if (url.protocol !== "https:" || url.hostname !== "open.spotify.com" || !url.pathname.startsWith("/playlist/")) {
+        throw new Error("Only https://open.spotify.com/playlist/... links are supported");
+    }
+    return url.toString();
+}
+
+ipcMain.handle(IpcEvents.COSAFY_GET_PLAYLIST, async (_event, rawUrl: unknown) => {
+    const url = parseSpotifyPlaylist(rawUrl);
+    const response = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
+    if (!response.ok) throw new Error(`Spotify metadata request failed (${response.status})`);
+    const data = await response.json() as { title?: string; author_name?: string; thumbnail_url?: string; };
+    let thumbnail: string | null = null;
+    if (data.thumbnail_url) {
+        const image = await fetch(data.thumbnail_url);
+        if (image.ok) {
+            const bytes = Buffer.from(await image.arrayBuffer());
+            if (bytes.length <= 5 * 1024 * 1024) {
+                const mime = image.headers.get("content-type") ?? "image/jpeg";
+                thumbnail = `data:${mime};base64,${bytes.toString("base64")}`;
+            }
+        }
+    }
+    return { title: data.title ?? "Spotify playlist", author: data.author_name ?? "Spotify", thumbnail };
+});
+
 let fsWatchers = [] as FSWatcher[];
 
 ipcMain.handle(IpcEvents.INIT_FILE_WATCHERS, ({ sender }) => {
