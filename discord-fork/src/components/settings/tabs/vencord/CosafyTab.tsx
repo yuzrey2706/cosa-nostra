@@ -67,6 +67,98 @@ function playlistId(url: string): string | null {
     return /playlist\/([a-zA-Z0-9]+)/.exec(url)?.[1] ?? null;
 }
 
+/* -------------------------------------------------------------------------
+ * Persistent mini player.
+ * Lives in document.body, outside React, so closing the settings tab does not
+ * stop the music. Stop destroys the iframe (the only reliable way to stop a
+ * cross-origin player); volume/next stay inside Spotify's official player.
+ * ---------------------------------------------------------------------- */
+
+interface MiniPlayer {
+    host: HTMLDivElement | null;
+    panel: HTMLDivElement | null;
+    frame: HTMLIFrameElement | null;
+    label: HTMLSpanElement | null;
+    currentId: string | null;
+}
+
+const mini: MiniPlayer = { host: null, panel: null, frame: null, label: null, currentId: null };
+
+function ensureMiniPlayer() {
+    if (mini.host?.isConnected) return;
+    const style = document.createElement("style");
+    style.textContent = `
+        #cosa-cosafy-mini { position: fixed; right: 16px; bottom: 64px; z-index: 2147482000;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+            font-family: "Segoe UI", system-ui, sans-serif; }
+        #cosa-cosafy-mini .cn-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px;
+            border-radius: 12px; border: 1px solid rgba(216,198,255,.25); background: rgba(16,13,24,.94);
+            color: #d8c6ff; font-size: 11px; box-shadow: 0 12px 30px -12px #000; backdrop-filter: blur(12px); }
+        #cosa-cosafy-mini .cn-title { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #cosa-cosafy-mini button { border: 1px solid rgba(216,198,255,.2); background: rgba(32,24,46,.9);
+            color: #d8c6ff; border-radius: 8px; font-size: 11px; padding: 4px 9px; cursor: pointer; }
+        #cosa-cosafy-mini button:hover { border-color: #a855f7; color: #fff; }
+        #cosa-cosafy-mini .cn-panel { width: 340px; max-width: calc(100vw - 32px); padding: 8px;
+            border-radius: 14px; border: 1px solid rgba(168,85,247,.35); background: rgba(16,13,24,.96);
+            box-shadow: 0 24px 60px -18px #000; backdrop-filter: blur(14px); }
+        #cosa-cosafy-mini .cn-panel[hidden] { display: none; }
+    `;
+    document.head.appendChild(style);
+
+    const host = document.createElement("div");
+    host.id = "cosa-cosafy-mini";
+    const bar = document.createElement("div");
+    bar.className = "cn-bar";
+    const label = document.createElement("span");
+    label.className = "cn-title";
+    label.textContent = "Cosafy (beta)";
+    const show = document.createElement("button");
+    show.type = "button";
+    show.textContent = "Player";
+    const stop = document.createElement("button");
+    stop.type = "button";
+    stop.textContent = "Stop";
+    bar.append(label, show, stop);
+    const panel = document.createElement("div");
+    panel.className = "cn-panel";
+    panel.hidden = true;
+    host.append(bar, panel);
+    document.body.appendChild(host);
+
+    show.addEventListener("click", () => { panel.hidden = !panel.hidden; });
+    stop.addEventListener("click", () => stopMiniPlayer());
+
+    mini.host = host;
+    mini.panel = panel;
+    mini.label = label;
+}
+
+function playPlaylist(id: string, title: string) {
+    ensureMiniPlayer();
+    if (mini.currentId !== id && mini.panel) {
+        mini.frame?.remove();
+        const frame = document.createElement("iframe");
+        frame.src = `https://open.spotify.com/embed/playlist/${id}?utm_source=cosanostra&theme=0`;
+        frame.width = "100%";
+        frame.height = "152";
+        frame.setAttribute("allow", "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture");
+        frame.style.cssText = "border:none;border-radius:12px;display:block;";
+        mini.panel.appendChild(frame);
+        mini.frame = frame;
+        mini.currentId = id;
+    }
+    if (mini.panel) mini.panel.hidden = false;
+    if (mini.label) mini.label.textContent = `♪ ${title}`;
+}
+
+function stopMiniPlayer() {
+    mini.frame?.remove();
+    mini.frame = null;
+    mini.currentId = null;
+    if (mini.panel) mini.panel.hidden = true;
+    if (mini.label) mini.label.textContent = "Cosafy (beta)";
+}
+
 export interface CosafyTrack {
     title: string;
     artist: string;
@@ -115,6 +207,19 @@ export function CosafyTab() {
     const [playlistLoading, setPlaylistLoading] = useState(false);
     const [playlistError, setPlaylistError] = useState<string | null>(null);
 
+    async function showPlayer(id: string, title: string) {
+        try {
+            await VencordNative.csp.requestAddOverride(
+                "https://open.spotify.com",
+                ["frame-src", "media-src", "img-src", "connect-src"],
+                "Cosafy"
+            );
+        } catch {
+            // CSP override unavailable: the embed may be blocked by Discord.
+        }
+        playPlaylist(id, title);
+    }
+
     async function loadPlaylist(url = playlistUrl) {        const trimmed = url.trim();
         if (!trimmed) {
             setPlaylistError("Paste a Spotify playlist link first.");
@@ -128,6 +233,8 @@ export function CosafyTab() {
             setPlaylistUrl(trimmed);
             writeLocal("cosa.cosafy.playlistUrl", trimmed);
             writeLocal("cosa.cosafy.playlistData", JSON.stringify(data));
+            const id = playlistId(trimmed);
+            if (id) await showPlayer(id, data.title);
         } catch (error) {
             setPlaylistError(error instanceof Error ? error.message : String(error));
         } finally {
@@ -208,10 +315,17 @@ export function CosafyTab() {
 
     return (
         <SettingsTab>
-            <Heading className={Margins.bottom8}>Cosafy</Heading>
+            <Heading className={Margins.bottom8}>
+                Cosafy <span className="cosa-cosafy__beta">BETA</span>
+            </Heading>
             <Paragraph className={Margins.bottom16}>
                 Your music, held in the cords. Connect a Spotify playlist source to display the current track.
             </Paragraph>
+
+            <div className="cosa-cosafy__beta-note">
+                Beta test of the Cosafy plugin. The Spotify player only plays 30-second excerpts unless a Spotify
+                account/player is connected. Use <strong>Play in Spotify</strong> for the full tracks.
+            </div>
 
             <div className="cord-frame cosa-cosafy">
                 <div className="cosa-cosafy__inner">
@@ -309,9 +423,10 @@ export function CosafyTab() {
                     </div>
                 ) : null}
                 <p className="cosa-cosafy__hint">
-                    The playlist name, author and cover are read through Spotify&apos;s public oEmbed endpoint by the
-                    Electron main process. Playing opens the playlist in Spotify; COSA NOSTRA cannot stream Spotify
-                    audio without the Spotify player service.
+                    Beta: the official Spotify player opens in the floating Cosafy bar and keeps playing when you
+                    leave settings. It only plays 30-second excerpts without a connected Spotify account; use
+                    Play in Spotify for complete tracks. Stop ends playback; volume and next track are controlled
+                    inside Spotify&apos;s player.
                 </p>
             </div>
         </SettingsTab>

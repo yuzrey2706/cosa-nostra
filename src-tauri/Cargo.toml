@@ -1,6 +1,6 @@
 [package]
 name = "cosa-nostra"
-version = "0.2.0"
+version = "0.3.0"
 description = "COSA NOSTRA - Discord customization ecosystem"
 authors = ["COSA NOSTRA"]
 edition = "2021"

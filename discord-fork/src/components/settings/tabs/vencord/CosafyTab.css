@@ -1,5 +1,30 @@
 /* Cosafy widget - Rope Rain palette. */
 
+.cosa-cosafy__beta {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    background: rgba(251, 191, 36, 0.12);
+    color: #fbbf24;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+}
+
+.cosa-cosafy__beta-note {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    background: rgba(251, 191, 36, 0.06);
+    color: #e9d5a8;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
 .cord-frame {
     position: relative;
     isolation: isolate;

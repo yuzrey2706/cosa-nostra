@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
@@ -67,6 +67,7 @@ export function InstallationPage() {
   const [checking, setChecking] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [repoDraft, setRepoDraft] = useState("");
+  const autoChecked = useRef(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [savingSeen, setSavingSeen] = useState(false);
 
@@ -83,6 +84,17 @@ export function InstallationPage() {
       setWhatsNewOpen(true);
     }
   }, [appInfo.data, settingsQuery.data]);
+
+  // Automatic update check at launch (never an automatic installation).
+  useEffect(() => {
+    const current = settingsQuery.data;
+    if (autoChecked.current || !current) return;
+    if (!current.general.autoUpdate) return;
+    if (!current.updates.githubRepo && !current.updates.feedUrl) return;
+    autoChecked.current = true;
+    void checkUpdates();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settingsQuery.data]);
 
   function statusFor(id: string): CoreStatus | undefined {
     return statuses.data?.find((status) => status.installationId === id);
@@ -226,6 +238,23 @@ export function InstallationPage() {
             plugins appear inside Discord after a restart.
           </p>
         </div>
+
+        {/* Auto update notice */}
+        {update?.state === "available" ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
+            <div className="flex items-center gap-2 text-warning">
+              <ArrowUpCircle className="h-4 w-4" />
+              COSA NOSTRA {update.latestVersion} is available (you are on {update.currentVersion}).
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => document.getElementById("app-updates")?.scrollIntoView({ behavior: "smooth" })}
+            >
+              Review update
+            </Button>
+          </div>
+        ) : null}
 
         {/* Auto-detected active client */}
         {activeProfile ? (
@@ -390,7 +419,7 @@ export function InstallationPage() {
         {/* Updates */}
         <section className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">Application updates</h2>
-          <Card className="space-y-3">
+          <Card className="space-y-3" id="app-updates">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <ArrowUpCircle className="h-4 w-4 text-brand-light" />
@@ -570,6 +599,8 @@ export function InstallationPage() {
             <li>• New Cosafy category in Discord&apos;s COSA NOSTRA settings.</li>
             <li>• Reads public Spotify playlists (name, author, cover).</li>
             <li>• Compact &quot;held in the cords&quot; widget with progress and controls.</li>
+            <li>• Persistent Cosafy mini player (beta, Spotify excerpts only).</li>
+            <li>• Automatic update check at launch from your GitHub releases.</li>
             <li>• Rope Rain theme plus ready-made theme presets.</li>
             <li>• Customizable COSA NOSTRA splash screen.</li>
             <li>• Installation that survives Discord updates.</li>
