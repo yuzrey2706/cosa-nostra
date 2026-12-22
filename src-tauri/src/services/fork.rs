@@ -98,6 +98,17 @@ fn restore_underscore(
     Ok(())
 }
 
+fn main_entry_source(archive: &AsarArchive) -> Option<String> {
+    let entry = if archive.exists("package.json") {
+        let pkg: serde_json::Value = serde_json::from_slice(archive.read_file("package.json").ok()?).ok()?;
+        pkg.get("main")?.as_str()?.trim_start_matches("./").to_string()
+    } else {
+        "index.js".to_string()
+    };
+    let bytes = archive.read_file(&entry).ok()?;
+    Some(String::from_utf8_lossy(bytes).to_string())
+}
+
 pub fn status(store: &Store, install: &DiscordInstallation) -> CoreStatus {
     let conflicting = compatibility::detect_client_mod(Path::new(&install.resources_path));
     let mut status = CoreStatus {
@@ -191,7 +202,37 @@ pub fn install(
     let asar = asar_path(install)?;
     let original = fs::read(&asar)?;
     let original_sha = sha256_bytes(&original);
+
+    // Never stack on top of another mod (including our own previous stub):
+    // two patcher instances cause duplicate IPC handlers.
+    if let Ok(parsed) = AsarArchive::parse(&original) {
+        if let Some(source) = main_entry_source(&parsed) {
+            if !compatibility::external_asar_paths(&source).is_empty() {
+                return Err(AppError::Conflict(
+                    "This Discord installation is already modified by a client mod or a previous COSA NOSTRA install. Repair Discord before installing."
+                        .into(),
+                ));
+            }
+        }
+    }
+
     let resources = Path::new(&install.resources_path);
+    let underscore = resources.join("_app.asar");
+    if underscore.is_file() {
+        if let Ok(bytes) = fs::read(&underscore) {
+            if let Ok(arch) = AsarArchive::parse(&bytes) {
+                if let Some(source) = main_entry_source(&arch) {
+                    if !compatibility::external_asar_paths(&source).is_empty() {
+                        return Err(AppError::Conflict(
+                            "_app.asar is already a client-mod stub. Repair Discord before installing."
+                                .into(),
+                        ));
+                    }
+                }
+            }
+        }
+    }
+
     storage::ensure_writable_dir(resources)?;
     let free = fs2::available_space(resources)
         .map_err(|_| AppError::Io(std::io::Error::other("cannot read free disk space")))?;
@@ -202,9 +243,11 @@ pub fn install(
     if let Some(parent) = target.parent() {
         fs::create_dir_all(parent)?;
     }
-    if target.exists() {
+    if target.exists()
+        && sha256_file(&target).ok() != Some(sha256_bytes(FORK_ASAR))
+    {
         return Err(AppError::Conflict(format!(
-            "{} already exists. Remove it manually only if you are sure it is not used.",
+            "{} already exists with different content. Remove it manually only if you are sure it is not used.",
             target.display()
         )));
     }
@@ -513,6 +556,30 @@ mod tests {
         let store = Store::new(data.path());
         let status = status(&store, &client);
         assert_eq!(status.conflicting_mod.as_deref(), Some("Equicord"));
+        assert!(matches!(install(&store, &client, true), Err(AppError::Conflict(_))));
+    }
+
+    #[test]
+    fn refuses_to_stack_on_existing_stubs() {
+        fn stub(require_path: &str) -> Vec<u8> {
+            let mut files = BTreeMap::new();
+            files.insert("package.json".to_string(), br#"{"main":"index.js"}"#.to_vec());
+            files.insert("index.js".to_string(), format!("require({require_path:?});").into_bytes());
+            AsarArchive::from_files(files).to_bytes().unwrap()
+        }
+
+        let data = tempfile::tempdir().unwrap();
+        let discord = tempfile::tempdir().unwrap();
+        let client = fake_discord(discord.path());
+        let store = Store::new(data.path());
+        fs::write(Path::new(&client.resources_path).join("app.asar"), stub("C:\\x\\cosa-nostra.asar")).unwrap();
+        assert!(matches!(install(&store, &client, true), Err(AppError::Conflict(_))));
+
+        let data = tempfile::tempdir().unwrap();
+        let discord = tempfile::tempdir().unwrap();
+        let client = fake_discord(discord.path());
+        let store = Store::new(data.path());
+        fs::write(Path::new(&client.resources_path).join("_app.asar"), stub("C:\\x\\cosa-nostra.asar")).unwrap();
         assert!(matches!(install(&store, &client, true), Err(AppError::Conflict(_))));
     }
 

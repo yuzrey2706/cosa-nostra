@@ -102,7 +102,7 @@ fn scan_executable(path: &Path) -> Option<Vec<String>> {
 }
 
 /// Extracts absolute `.asar` paths from quoted strings in a loader stub.
-fn external_asar_paths(source: &str) -> Vec<String> {
+pub(crate) fn external_asar_paths(source: &str) -> Vec<String> {
     let mut out = Vec::new();
     let bytes = source.as_bytes();
     let mut i = 0;
